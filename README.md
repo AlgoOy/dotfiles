@@ -179,6 +179,18 @@ source-file ~/.dotfiles/tmux/tmux-project.conf
 
 更细的说明见 `docs/opencode.md`。
 
+## Testing
+
+本仓库提供了一个最小 smoke test，覆盖安装器 dry-run、`pj doctor`、`pj doctor --with-opencode` 以及 `oc` 的 OMO readiness 契约。
+
+本地运行：
+
+```bash
+/bin/bash tests/smoke.sh
+```
+
+GitHub Actions 也会在 Ubuntu 和 macOS 上执行同一条命令，其中 macOS runner 还会顺带覆盖系统自带 Bash 3.2 这条兼容路径。
+
 ## Shell activation note
 
 正常使用这套仓库时，你只需要让 `bin/` 里的命令进入 `PATH`。`shell/init.sh` 是仓库内部的 Bash 装配文件，主要给命令入口和开发测试使用，不是推荐给 zsh 直接 `source` 的公共接口。
