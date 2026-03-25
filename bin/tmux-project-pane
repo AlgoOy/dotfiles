@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+_tmux_project_source="${BASH_SOURCE[0]}"
+while [ -L "$_tmux_project_source" ]; do
+    _tmux_project_dir="$(CDPATH= cd -- "$(dirname -- "$_tmux_project_source")" && pwd)"
+    _tmux_project_source="$(readlink "$_tmux_project_source")"
+    case "$_tmux_project_source" in
+        /*) ;;
+        *) _tmux_project_source="$_tmux_project_dir/$_tmux_project_source" ;;
+    esac
+done
+
+_tmux_project_bin_dir="$(CDPATH= cd -- "$(dirname -- "$_tmux_project_source")" && pwd)"
+_tmux_project_root="$(CDPATH= cd -- "$_tmux_project_bin_dir/.." && pwd)"
+
+# shellcheck source=../shell/init.sh
+. "$_tmux_project_root/shell/init.sh"
+
+tmux_project_pane "$@"
