@@ -253,20 +253,20 @@ case "$command_name" in
             format="${2:-}"
             case "$format" in
                 '#{window_panes}')
-                    printf '1\n'
+                    printf '%s\n' "${FAKE_TMUX_WINDOW_PANES:-1}"
                     ;;
                 '#{session_windows}')
-                    printf '1\n'
+                    printf '%s\n' "${FAKE_TMUX_SESSION_WINDOWS:-1}"
                     ;;
                 '#S')
-                    printf 'fake-session\n'
+                    printf '%s\n' "${FAKE_TMUX_SESSION_NAME:-fake-session}"
                     ;;
                 *)
                     exit 1
                     ;;
             esac
         else
-            exit 1
+            printf '%s\n' "$*" >> "$state_dir/display-message.log"
         fi
         ;;
     "")
@@ -524,6 +524,41 @@ EOF
     assert_contains "$dir/tmux-state/send-keys.log" '--model test-model'
 }
 
+test_pjp_refuses_fifth_pane() {
+    local dir
+    local fakebin
+    local home_dir
+    local out_file
+    local err_file
+    local command_rc
+
+    dir="$(new_case_dir pjp-refuses-fifth-pane)"
+    fakebin="$dir/fakebin"
+    home_dir="$dir/home"
+    out_file="$dir/out.txt"
+    err_file="$dir/err.txt"
+
+    mkdir -p "$home_dir"
+    create_fake_commands "$fakebin"
+
+    set +e
+    PATH="$fakebin:$SYSTEM_PATH" \
+    HOME="$home_dir" \
+    TMUX='fake-client' \
+    FAKE_TMUX_STATE_DIR="$dir/tmux-state" \
+    FAKE_TMUX_LOG="$dir/tmux.log" \
+    FAKE_TMUX_WINDOW_PANES=4 \
+    FAKE_TMUX_SESSION_WINDOWS=1 \
+    FAKE_TMUX_SESSION_NAME='fake-session' \
+    "$BASH_BIN" "$ROOT_DIR/bin/pjp" >"$out_file" 2>"$err_file"
+    command_rc=$?
+    set -e
+
+    [ "$command_rc" -eq 0 ] &&
+    assert_contains "$dir/tmux-state/display-message.log" 'Current window already has 4 panes (max).' &&
+    ! grep -F 'split-window' "$dir/tmux.log" >/dev/null 2>&1
+}
+
 main() {
     run_case 'shell syntax' test_shell_syntax
     run_case 'installer dry-run' test_install_dry_run
@@ -532,6 +567,7 @@ main() {
     run_case 'strict doctor passes with minimal OMO' test_strict_doctor_passes_with_minimal_omo
     run_case 'oc fails before tmux without OMO' test_oc_fails_before_tmux_without_omo
     run_case 'oc launches with ready OMO' test_oc_launches_with_ready_omo
+    run_case 'pjp refuses fifth pane' test_pjp_refuses_fifth_pane
 
     printf 'Summary: %s passed, %s failed\n' "$PASSES" "$FAILURES"
 

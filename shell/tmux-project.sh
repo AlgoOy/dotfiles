@@ -286,8 +286,8 @@ tmux_project_pane() {
                     _tp_apply_4pane_layout
                     ;;
                 *)
-                    printf '%s\n' 'Current window already has 4 panes (max).' >&2
-                    return 1
+                    _tp_tmux display-message 'Current window already has 4 panes (max).'
+                    return 0
                     ;;
             esac
             ;;
