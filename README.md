@@ -99,12 +99,14 @@ source-file ~/.dotfiles/tmux/tmux-project.conf
 
 旧参数仍然可用：
 
-- `pj -ng` → `pj --allow-non-git`
-- `pj -k` → `pj kill`
-- `pjp -w` → `pjp window`
-- `pjp -r` → `pjp remove`
+- `pj -ng`：允许当前命令在非 git 目录里绑定当前目录
+- `pj -k`：在 tmux 外杀掉当前项目对应的 session
+- `pjp -w`：在当前 session 里新建一个 tmux window
+- `pjp -r`：删除当前 pane；如果已经是最后一个 pane，就继续删除 window / session
 
 ### Verbose aliases
+
+这些长命令和上面的主命令行为完全一致，只是名字更显式：
 
 | Command | Purpose |
 | --- | --- |
@@ -152,16 +154,16 @@ source-file ~/.dotfiles/tmux/tmux-project.conf
 
 在运行 `oc` 之前，请先把 OMO tmux integration 配到可检查的配置文件里，并确保 `pj doctor --with-opencode` 通过。仓库当前会检查这些位置：
 
-- `.opencode/oh-my-openagent.json`
 - `.opencode/oh-my-openagent.jsonc`
-- `.opencode/oh-my-opencode.json`
+- `.opencode/oh-my-openagent.json`
 - `.opencode/oh-my-opencode.jsonc`
-- `~/.config/opencode/oh-my-openagent.json`
+- `.opencode/oh-my-opencode.json`
 - `~/.config/opencode/oh-my-openagent.jsonc`
-- `~/.config/opencode/oh-my-opencode.json`
+- `~/.config/opencode/oh-my-openagent.json`
 - `~/.config/opencode/oh-my-opencode.jsonc`
+- `~/.config/opencode/oh-my-opencode.json`
 
-检查顺序就是上面这个顺序：项目级 `.opencode/...` 配置优先于全局 `~/.config/opencode/...` 配置，并且命中第一个存在的文件后就停止继续向后查找。
+检查顺序就是上面这个顺序：项目级 `.opencode/...` 配置优先于全局 `~/.config/opencode/...` 配置；在同名文件同时存在时，`.jsonc` 会优先于 `.json`；命中第一个存在的文件后就停止继续向后查找。
 
 一个可直接复用的最小块如下：
 

@@ -203,17 +203,17 @@ _tp_omo_config_candidates() {
     local project_dir="$1"
 
     printf '%s\n' \
-        "$project_dir/.opencode/oh-my-openagent.json" \
         "$project_dir/.opencode/oh-my-openagent.jsonc" \
-        "$project_dir/.opencode/oh-my-opencode.json" \
-        "$project_dir/.opencode/oh-my-opencode.jsonc"
+        "$project_dir/.opencode/oh-my-openagent.json" \
+        "$project_dir/.opencode/oh-my-opencode.jsonc" \
+        "$project_dir/.opencode/oh-my-opencode.json"
 
     if [ -n "${HOME:-}" ]; then
         printf '%s\n' \
-            "$HOME/.config/opencode/oh-my-openagent.json" \
             "$HOME/.config/opencode/oh-my-openagent.jsonc" \
-            "$HOME/.config/opencode/oh-my-opencode.json" \
-            "$HOME/.config/opencode/oh-my-opencode.jsonc"
+            "$HOME/.config/opencode/oh-my-openagent.json" \
+            "$HOME/.config/opencode/oh-my-opencode.jsonc" \
+            "$HOME/.config/opencode/oh-my-opencode.json"
     fi
 }
 

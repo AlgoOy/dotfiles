@@ -298,6 +298,39 @@ test_shell_syntax() {
         "$ROOT_DIR/bin/tmux-opencode"
 }
 
+test_short_command_help_uses_short_names() {
+    local dir
+    local pj_out
+    local pjp_out
+    local oc_out
+
+    dir="$(new_case_dir short-command-help-uses-short-names)"
+    pj_out="$dir/pj.out"
+    pjp_out="$dir/pjp.out"
+    oc_out="$dir/oc.out"
+
+    "$BASH_BIN" "$ROOT_DIR/bin/pj" -h >"$pj_out"
+    "$BASH_BIN" "$ROOT_DIR/bin/pjp" -h >"$pjp_out"
+    "$BASH_BIN" "$ROOT_DIR/bin/oc" -h >"$oc_out"
+
+    assert_contains "$pj_out" 'pj [open]' &&
+    assert_contains "$pj_out" 'Primary commands:' &&
+    assert_contains "$pj_out" "pj kill    -> kill the current project's tmux session (outside tmux only)" &&
+    assert_contains "$pj_out" 'Verbose aliases:' &&
+    assert_contains "$pj_out" 'tmux-project         -> same as `pj`' &&
+    assert_contains "$pj_out" 'Compatibility shorthand:' &&
+    assert_contains "$pj_out" 'pj -ng   -> allow non-git directories for the current command' &&
+    assert_contains "$pj_out" "pj -k    -> kill the current project's tmux session" &&
+    assert_contains "$pjp_out" 'pjp [add]' &&
+    assert_contains "$pjp_out" 'Primary commands:' &&
+    assert_contains "$pjp_out" 'tmux-project-pane         -> same as `pjp`' &&
+    assert_contains "$pjp_out" 'pjp -w   -> create a new tmux window in the current session' &&
+    assert_contains "$pjp_out" 'pjp -r   -> remove the current pane; if last pane, remove window/session' &&
+    assert_contains "$oc_out" 'oc [--allow-non-git]' &&
+    assert_contains "$oc_out" 'Primary command:' &&
+    assert_contains "$oc_out" 'tmux-opencode  -> same as `oc`'
+}
+
 test_install_dry_run() {
     local dir
     local fakebin
@@ -446,6 +479,55 @@ EOF
     assert_contains "$out_file" '[WARN] omo-layout'
 }
 
+test_strict_doctor_prefers_global_jsonc_over_json() {
+    local dir
+    local fakebin
+    local home_dir
+    local repo_dir
+    local out_file
+    local err_file
+
+    dir="$(new_case_dir strict-doctor-prefers-global-jsonc-over-json)"
+    fakebin="$dir/fakebin"
+    home_dir="$dir/home"
+    repo_dir="$dir/repo"
+    out_file="$dir/out.txt"
+    err_file="$dir/err.txt"
+
+    mkdir -p "$home_dir/.config/opencode" "$repo_dir"
+    create_fake_commands "$fakebin"
+    git -C "$repo_dir" init >/dev/null
+
+    cat > "$home_dir/.config/opencode/oh-my-opencode.json" <<'EOF'
+{
+  "tmux": {
+    "enabled": false
+  }
+}
+EOF
+
+    cat > "$home_dir/.config/opencode/oh-my-opencode.jsonc" <<'EOF'
+{
+  "tmux": {
+    "enabled": true
+  }
+}
+EOF
+
+    (
+        cd "$repo_dir"
+        PATH="$fakebin:$SYSTEM_PATH" \
+        HOME="$home_dir" \
+        FAKE_TMUX_STATE_DIR="$dir/tmux-state" \
+        FAKE_TMUX_LOG="$dir/tmux.log" \
+        "$BASH_BIN" "$ROOT_DIR/bin/pj" doctor --with-opencode >"$out_file" 2>"$err_file"
+    )
+
+    assert_contains "$out_file" "[OK] omo-config: $home_dir/.config/opencode/oh-my-opencode.jsonc" &&
+    assert_contains "$out_file" '[OK] omo-tmux' &&
+    assert_contains "$out_file" '[WARN] omo-layout'
+}
+
 test_oc_fails_before_tmux_without_omo() {
     local dir
     local fakebin
@@ -561,10 +643,12 @@ test_pjp_refuses_fifth_pane() {
 
 main() {
     run_case 'shell syntax' test_shell_syntax
+    run_case 'short command help uses short names' test_short_command_help_uses_short_names
     run_case 'installer dry-run' test_install_dry_run
     run_case 'doctor warns without OMO' test_doctor_warns_without_omo
     run_case 'strict doctor fails without OMO' test_strict_doctor_fails_without_omo
     run_case 'strict doctor passes with minimal OMO' test_strict_doctor_passes_with_minimal_omo
+    run_case 'strict doctor prefers global jsonc over json' test_strict_doctor_prefers_global_jsonc_over_json
     run_case 'oc fails before tmux without OMO' test_oc_fails_before_tmux_without_omo
     run_case 'oc launches with ready OMO' test_oc_launches_with_ready_omo
     run_case 'pjp refuses fifth pane' test_pjp_refuses_fifth_pane

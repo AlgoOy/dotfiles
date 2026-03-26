@@ -17,16 +17,16 @@
 
 仓库当前会检查这些 OMO 配置文件位置：
 
-- `.opencode/oh-my-openagent.json`
 - `.opencode/oh-my-openagent.jsonc`
-- `.opencode/oh-my-opencode.json`
+- `.opencode/oh-my-openagent.json`
 - `.opencode/oh-my-opencode.jsonc`
-- `~/.config/opencode/oh-my-openagent.json`
+- `.opencode/oh-my-opencode.json`
 - `~/.config/opencode/oh-my-openagent.jsonc`
-- `~/.config/opencode/oh-my-opencode.json`
+- `~/.config/opencode/oh-my-openagent.json`
 - `~/.config/opencode/oh-my-opencode.jsonc`
+- `~/.config/opencode/oh-my-opencode.json`
 
-检查顺序就是上面这个顺序：项目级 `.opencode/...` 配置优先于全局 `~/.config/opencode/...` 配置，并且命中第一个存在的文件后就停止继续向后查找。
+检查顺序就是上面这个顺序：项目级 `.opencode/...` 配置优先于全局 `~/.config/opencode/...` 配置；在同名文件同时存在时，`.jsonc` 会优先于 `.json`；命中第一个存在的文件后就停止继续向后查找。
 
 要让 `oc` 进入 ready 状态，最小要求是 OMO 配置里存在这样一个块：
 

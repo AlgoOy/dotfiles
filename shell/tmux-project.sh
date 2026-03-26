@@ -10,12 +10,26 @@ fi
 tmux_project_usage() {
     cat <<'EOF'
 Usage:
-  tmux-project [open] [--allow-non-git] [--cwd DIR]
-  tmux-project kill [--allow-non-git] [--cwd DIR]
-  tmux-project name [--allow-non-git] [--cwd DIR]
-  tmux-project path [--allow-non-git] [--cwd DIR]
-  tmux-project doctor [--with-opencode] [--skip-opencode]
-  tmux-project help
+  pj [open] [--allow-non-git] [--cwd DIR]
+  pj kill [--allow-non-git] [--cwd DIR]
+  pj name [--allow-non-git] [--cwd DIR]
+  pj path [--allow-non-git] [--cwd DIR]
+  pj doctor [--with-opencode] [--skip-opencode]
+  pj help
+
+Primary commands:
+  pj         -> open or switch to the current project's tmux session
+  pj kill    -> kill the current project's tmux session (outside tmux only)
+  pj name    -> print the current project's tmux session name
+  pj path    -> print the directory currently bound to the project session
+  pj doctor  -> run workflow readiness checks, including optional oc checks
+
+Verbose aliases:
+  tmux-project         -> same as `pj`
+  tmux-project kill    -> same as `pj kill`
+  tmux-project name    -> same as `pj name`
+  tmux-project path    -> same as `pj path`
+  tmux-project doctor  -> same as `pj doctor`
 
 Defaults:
   - open is the default action
@@ -24,11 +38,20 @@ Defaults:
   - use doctor --with-opencode for the strict OMO-aware oc readiness check
 
 Examples:
+  pj
+  pj kill
+  pj --allow-non-git
+  pj name
+  pj doctor --with-opencode
   tmux-project
   tmux-project kill
   tmux-project --allow-non-git
   tmux-project name
   tmux-project doctor --with-opencode
+
+Compatibility shorthand:
+  pj -ng   -> allow non-git directories for the current command
+  pj -k    -> kill the current project's tmux session
 EOF
 }
 
@@ -191,10 +214,24 @@ tmux_project() {
 tmux_project_pane_usage() {
     cat <<'EOF'
 Usage:
-  tmux-project-pane [add]
-  tmux-project-pane window
-  tmux-project-pane remove
-  tmux-project-pane help
+  pjp [add]
+  pjp window
+  pjp remove
+  pjp help
+
+Primary commands:
+  pjp         -> add one pane, up to the 4-pane limit
+  pjp window  -> create a new tmux window in the current session
+  pjp remove  -> remove the current pane; if last pane, remove window/session
+
+Verbose aliases:
+  tmux-project-pane         -> same as `pjp`
+  tmux-project-pane window  -> same as `pjp window`
+  tmux-project-pane remove  -> same as `pjp remove`
+
+Compatibility shorthand:
+  pjp -w   -> create a new tmux window in the current session
+  pjp -r   -> remove the current pane; if last pane, remove window/session
 
 Pane rules:
   - 1 pane  -> split into 2 panes

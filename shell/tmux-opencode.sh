@@ -10,7 +10,13 @@ fi
 tmux_opencode_usage() {
     cat <<'EOF'
 Usage:
-  tmux-opencode [--allow-non-git] [--cwd DIR] [--port PORT] [--window-name NAME] [--restart] [--print-port] [--] [opencode args...]
+  oc [--allow-non-git] [--cwd DIR] [--port PORT] [--window-name NAME] [--restart] [--print-port] [--] [opencode args...]
+
+Primary command:
+  oc  -> start or focus the OMO-aware opencode workflow for the current project
+
+Verbose alias:
+  tmux-opencode  -> same as `oc`
 
 Behavior:
   - uses the same project root and session naming as tmux-project
